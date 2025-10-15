@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorteio de Times de Futebol</title>
+    <style>
+        /* Estilos CSS */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: #fff;
+            padding: 20px 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #0056b3;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        textarea, input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box; /* Garante que padding e borda não aumentem a largura total */
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #218838;
+        }
+
+        /* Área de Resultados */
+        #resultado {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px dashed #ccc;
+        }
+
+        .time-container {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #e9ecef;
+            border-left: 5px solid #007bff;
+            border-radius: 4px;
+        }
+
+        .time-container h2 {
+            margin-top: 0;
+            color: #007bff;
+        }
+
+        .time-container ul {
+            list-style: disc inside;
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>⚽ Gerador de Times Aleatórios ⚽</h1>
+
+        <label for="participantes">Lista de Participantes (Um nome por linha):</label>
+        <textarea id="participantes" rows="8" placeholder="Ex:
+João
+Maria
+Pedro
+Ana
+Carlos
+..."></textarea>
+
+        <label for="jogadoresPorTime">Quantidade de Jogadores por Time:</label>
+        <input type="number" id="jogadoresPorTime" min="2" value="5">
+
+        <button onclick="sortearTimes()">Gerar Times</button>
+
+        <div id="resultado">
+            </div>
+    </div>
+
+    <script>
+        // Lógica JavaScript
+        function embaralhar(array) {
+            // Função para embaralhar um array (Algoritmo de Fisher-Yates)
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function sortearTimes() {
+            // 1. Coletar dados
+            const listaParticipantesTexto = document.getElementById('participantes').value.trim();
+            const jogadoresPorTime = parseInt(document.getElementById('jogadoresPorTime').value);
+            const resultadoDiv = document.getElementById('resultado');
+
+            // Limpar resultados anteriores
+            resultadoDiv.innerHTML = '';
+
+            // 2. Validar a entrada
+            let participantes = listaParticipantesTexto
+                .split('\n') // Divide a string em um array de linhas
+                .map(nome => nome.trim()) // Remove espaços em branco das extremidades
+                .filter(nome => nome.length > 0); // Filtra nomes vazios
+
+            if (participantes.length === 0) {
+                resultadoDiv.innerHTML = '<p style="color: red;">Por favor, adicione nomes na lista de participantes.</p>';
+                return;
+            }
+
+            if (isNaN(jogadoresPorTime) || jogadoresPorTime < 2) {
+                resultadoDiv.innerHTML = '<p style="color: red;">A quantidade de jogadores por time deve ser um número válido (mínimo de 2).</p>';
+                return;
+            }
+
+            if (participantes.length < jogadoresPorTime) {
+                 resultadoDiv.innerHTML = `<p style="color: red;">Você precisa de pelo menos ${jogadoresPorTime} participantes para formar 1 time.</p>`;
+                 return;
+            }
+
+            // 3. Embaralhar a lista
+            embaralhar(participantes);
+
+            // 4. Calcular o número de times
+            const numTimes = Math.floor(participantes.length / jogadoresPorTime);
+            const numParticipantesRestantes = participantes.length % jogadoresPorTime;
+
+            if (numTimes === 0) {
+                resultadoDiv.innerHTML = `<p style="color: orange;">Não foi possível formar nenhum time completo com ${jogadoresPorTime} jogadores. Participantes: ${participantes.length}.</p>`;
+                return;
+            }
+
+            // 5. Gerar os times
+            const times = [];
+            let participanteIndex = 0;
+
+            for (let i = 1; i <= numTimes; i++) {
+                const time = participantes.slice(participanteIndex, participanteIndex + jogadoresPorTime);
+                times.push(time);
+                participanteIndex += jogadoresPorTime;
+            }
+
+            // 6. Exibir os resultados
+            times.forEach((time, index) => {
+                const timeContainer = document.createElement('div');
+                timeContainer.className = 'time-container';
+
+                const titulo = document.createElement('h2');
+                titulo.textContent = `Time ${index + 1} (${time.length} jogadores)`;
+                timeContainer.appendChild(titulo);
+
+                const lista = document.createElement('ul');
+                time.forEach(jogador => {
+                    const item = document.createElement('li');
+                    item.textContent = jogador;
+                    lista.appendChild(item);
+                });
+                timeContainer.appendChild(lista);
+
+                resultadoDiv.appendChild(timeContainer);
+            });
+
+            // 7. Exibir participantes restantes (se houver)
+            if (numParticipantesRestantes > 0) {
+                const restantes = participantes.slice(participanteIndex);
+                const restantesDiv = document.createElement('div');
+                restantesDiv.innerHTML = `
+                    <p style="color: orange; font-weight: bold;">
+                        ⚠️ ${numParticipantesRestantes} Participante(s) Restante(s) (Não formou um time completo):
+                    </p>
+                    <ul>
+                        ${restantes.map(nome => `<li>${nome}</li>`).join('')}
+                    </ul>
+                `;
+                resultadoDiv.appendChild(restantesDiv);
+            }
+        }
+    </script>
+
+</body>
+</html>
